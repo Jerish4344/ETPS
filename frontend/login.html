@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ETPS — Login</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="/css/custom.css">
+    <link rel="stylesheet" href="/etps/css/custom.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -112,13 +112,13 @@
         </p>
     </div>
 
-    <script src="/js/api.js"></script>
+    <script src="/etps/js/api.js"></script>
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         // If already logged in, redirect based on role
         if (API.isAuthenticated()) {
             const role = API.getRole();
-            window.location.href = role === 'admin' ? '/dashboard/' : '/form/';
+            window.location.href = role === 'admin' ? '/etps/dashboard/' : '/etps/form/';
             return;
         }
 
@@ -166,7 +166,7 @@
                 const userData = await API.login(email, password);
                 // Route based on role: admin → dashboard, employee → form
                 const role = userData.employee?.role || 'employee';
-                window.location.href = role === 'admin' ? '/dashboard/' : '/form/';
+                window.location.href = role === 'admin' ? '/etps/dashboard/' : '/etps/form/';
             } catch (err) {
                 console.error('Login failed:', err);
                 const msg = err.message || 'Login failed. Please try again.';

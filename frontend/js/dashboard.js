@@ -5,11 +5,11 @@
 document.addEventListener('DOMContentLoaded', () => {
     // ── Auth guard (admin only) ────────────────────────────────────────
     if (!API.isAuthenticated()) {
-        window.location.href = '/';
+        window.location.href = '/etps/';
         return;
     }
     if (API.getRole() !== 'admin') {
-        window.location.href = '/form/';
+        window.location.href = '/etps/form/';
         return;
     }
 

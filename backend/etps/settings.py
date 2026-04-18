@@ -70,30 +70,21 @@ TEMPLATES = [
 WSGI_APPLICATION = "etps.wsgi.application"
 
 # ── Database ────────────────────────────────────────────────────────────────
-# PostgreSQL for production (handles concurrent writes from 2000+ users)
-# Falls back to SQLite in dev if POSTGRES_DB env var is not set
-if os.environ.get("POSTGRES_DB"):
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("POSTGRES_DB", "etps"),
-            "USER": os.environ.get("POSTGRES_USER", "postgre"),
-            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
-            "HOST": os.environ.get("POSTGRES_HOST", "192.168.2.29"),
-            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
-            "CONN_MAX_AGE": 600,  # Persistent connections
-            "OPTIONS": {
-                "connect_timeout": 10,
-            },
-        }
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.environ.get("MYSQL_DB", "etps_db"),
+        "USER": os.environ.get("MYSQL_USER", "desk_user"),
+        "PASSWORD": os.environ.get("MYSQL_PASSWORD", "CustomerService"),
+        "HOST": os.environ.get("MYSQL_HOST", "192.168.2.77"),
+        "PORT": os.environ.get("MYSQL_PORT", "3306"),
+        "CONN_MAX_AGE": 600,
+        "OPTIONS": {
+            "connect_timeout": 10,
+            "charset": "utf8mb4",
+        },
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
-        }
-    }
+}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -107,11 +98,16 @@ TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+STATIC_URL = "/etps/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [
     BASE_DIR.parent / "frontend",
 ]
+MEDIA_URL = "/etps/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+FORCE_SCRIPT_NAME = "/etps"
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Frontend directory — served as templates for HTML pages

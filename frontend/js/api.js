@@ -89,7 +89,7 @@ const API = (() => {
                 } catch {
                     // Refresh failed — redirect to login
                     clearAuth();
-                    window.location.href = '/';
+                    window.location.href = '/etps/';
                     throw new Error('Session expired');
                 }
             }

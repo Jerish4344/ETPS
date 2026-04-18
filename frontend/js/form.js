@@ -5,7 +5,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     // ── Auth guard ─────────────────────────────────────────────────────
     if (!API.isAuthenticated()) {
-        window.location.href = '/';
+        window.location.href = '/etps/';
         return;
     }
 
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
             API.logout();
-            window.location.href = '/';
+            window.location.href = '/etps/';
         });
     }
 
