@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETPS — Leadership Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/css/custom.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="flex flex-col items-center gap-4">
+            <div class="spinner" style="width:48px;height:48px;border-width:4px;"></div>
+            <p class="text-gray-600 font-medium">Loading dashboard data...</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header-gradient text-white shadow-lg no-print">
+        <div class="max-w-7xl mx-auto px-6 py-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">ETPS Leadership Dashboard</h1>
+                    <p class="text-blue-200 text-sm mt-0.5">Employee Tasks & Problem Statement Management</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <!-- Data source toggle -->
+                    <button id="dataSourceToggle"
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm font-medium transition-colors backdrop-blur-sm"
+                        title="Load data from Google Sheet CSV">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/></svg>
+                        Google Sheet
+                    </button>
+                    <!-- CSV upload -->
+                    <label class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm font-medium transition-colors backdrop-blur-sm cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        Upload CSV
+                        <input type="file" id="csvUpload" accept=".csv" class="hidden">
+                    </label>
+                    <!-- Export -->
+                    <button id="exportBtn"
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm font-medium transition-colors backdrop-blur-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Export CSV
+                    </button>
+                    <!-- Refresh -->
+                    <button id="refreshBtn"
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm font-medium transition-colors backdrop-blur-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Refresh
+                    </button>
+                    <!-- Link to form -->
+                    <a href="/form/"
+                       class="inline-flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-400 rounded-lg text-sm font-medium transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                        New Submission
+                    </a>
+                    <!-- Login link -->
+                    <a href="/"
+                       class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm font-medium transition-colors backdrop-blur-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                        Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+
+        <!-- ── Overview Cards ─────────────────────────────────────────── -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            <!-- Total Employees -->
+            <div class="stat-card bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-gray-500">Total Employees</span>
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </div>
+                </div>
+                <p id="totalEmployees" class="text-3xl font-extrabold text-gray-900">—</p>
+                <p class="text-xs text-gray-400 mt-1">Registered in system</p>
+            </div>
+
+            <!-- Submitted % -->
+            <div class="stat-card bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-gray-500">Submitted</span>
+                    <div class="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                </div>
+                <p id="submittedPct" class="text-3xl font-extrabold text-green-700">—</p>
+                <p class="text-xs text-gray-400 mt-1">Completion rate</p>
+            </div>
+
+            <!-- Pending % -->
+            <div class="stat-card bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-gray-500">Pending</span>
+                    <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                </div>
+                <p id="pendingPct" class="text-3xl font-extrabold text-red-600">—</p>
+                <p class="text-xs text-gray-400 mt-1">Yet to submit</p>
+            </div>
+
+            <!-- Reviewed -->
+            <div class="stat-card bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-gray-500">Reviewed</span>
+                    <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    </div>
+                </div>
+                <p id="reviewedCount" class="text-3xl font-extrabold text-purple-700">—</p>
+                <p class="text-xs text-gray-400 mt-1">Submissions reviewed</p>
+            </div>
+        </section>
+
+        <!-- ── Charts row ─────────────────────────────────────────────── -->
+        <section class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
+            <!-- Theme bar chart -->
+            <div class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                <h3 class="text-base font-bold text-gray-900 mb-4">Top Problem Themes</h3>
+                <div class="chart-container" style="height: 320px;">
+                    <canvas id="themeChart"></canvas>
+                </div>
+            </div>
+            <!-- Department donut -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                <h3 class="text-base font-bold text-gray-900 mb-4">Employees by Department</h3>
+                <div class="chart-container" style="height: 320px;">
+                    <canvas id="deptChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Department-wise submission table ───────────────────────── -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 mb-8 overflow-hidden">
+            <div class="px-6 py-5 border-b border-gray-100">
+                <h3 class="text-base font-bold text-gray-900">Department-wise Submission Status</h3>
+                <p class="text-sm text-gray-500 mt-0.5">Departments below 50% are flagged as high risk</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="data-table w-full text-sm">
+                    <thead>
+                        <tr class="bg-gray-50 text-left">
+                            <th class="px-6 py-3.5 font-semibold text-gray-600">Department</th>
+                            <th class="px-6 py-3.5 font-semibold text-gray-600 text-center">Employees</th>
+                            <th class="px-6 py-3.5 font-semibold text-gray-600 text-center">Submitted</th>
+                            <th class="px-6 py-3.5 font-semibold text-gray-600 text-center">Pending</th>
+                            <th class="px-6 py-3.5 font-semibold text-gray-600">Completion</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deptTableBody">
+                        <tr><td colspan="5" class="px-6 py-8 text-center text-gray-400">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ── Submission Tracker ─────────────────────────────────────── -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="px-6 py-5 border-b border-gray-100">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900">Submission Tracker</h3>
+                        <p class="text-sm text-gray-500 mt-0.5">Track who has submitted and who hasn't</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="relative">
+                            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <input type="text" id="searchInput" placeholder="Search employee..."
+                                class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm w-56">
+                        </div>
+                        <select id="deptFilter"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-sm bg-white w-48">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="overflow-x-auto" style="max-height: 500px; overflow-y: auto;">
+                <table class="data-table w-full text-sm">
+                    <thead class="sticky top-0 bg-gray-50 z-10">
+                        <tr class="text-left">
+                            <th class="px-5 py-3 font-semibold text-gray-600">Emp ID</th>
+                            <th class="px-5 py-3 font-semibold text-gray-600">Name</th>
+                            <th class="px-5 py-3 font-semibold text-gray-600">Department</th>
+                            <th class="px-5 py-3 font-semibold text-gray-600">Designation</th>
+                            <th class="px-5 py-3 font-semibold text-gray-600 text-center">Status</th>
+                            <th class="px-5 py-3 font-semibold text-gray-600">Last Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trackerTableBody">
+                        <tr><td colspan="6" class="px-6 py-8 text-center text-gray-400">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-gray-400 text-xs py-6 no-print">
+        ETPS — Employee Tasks & Problem Statement Management System &copy; 2026
+    </footer>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>
