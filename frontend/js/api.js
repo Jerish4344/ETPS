@@ -3,7 +3,7 @@
  * Supports JWT authentication with automatic token refresh.
  */
 const API = (() => {
-    const BASE_URL = 'http://127.0.0.1:8000/api';
+    const BASE_URL = '/etps/api';
     let mode = 'api'; // 'api' or 'csv'
     let csvData = null;
     let isRefreshing = false;
@@ -89,7 +89,7 @@ const API = (() => {
                 } catch {
                     // Refresh failed — redirect to login
                     clearAuth();
-                    window.location.href = '/etps/';
+                    window.location.href = '/etps/login.html';
                     throw new Error('Session expired');
                 }
             }

@@ -58,17 +58,17 @@
                         Refresh
                     </button>
                     <!-- Link to form -->
-                    <a href="/etps/form/"
+                    <a href="/etps/index.html"
                        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-400 rounded-lg text-sm font-medium transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
                         New Submission
                     </a>
-                    <!-- Login link -->
-                    <a href="/etps/"
-                       class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm font-medium transition-colors backdrop-blur-sm">
+                    <!-- Auth link (Login / Sign Out) -->
+                    <button id="authLink" onclick="API.logout(); window.location.href='/etps/login.html';"
+                       class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-sm font-medium transition-colors backdrop-blur-sm text-white">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-                        Login
-                    </a>
+                        Sign Out
+                    </button>
                 </div>
             </div>
         </div>

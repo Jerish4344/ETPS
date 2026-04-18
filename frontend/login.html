@@ -118,7 +118,7 @@
         // If already logged in, redirect based on role
         if (API.isAuthenticated()) {
             const role = API.getRole();
-            window.location.href = role === 'admin' ? '/etps/dashboard/' : '/etps/form/';
+            window.location.href = role === 'admin' ? '/etps/dashboard.html' : '/etps/index.html';
             return;
         }
 
@@ -166,7 +166,7 @@
                 const userData = await API.login(email, password);
                 // Route based on role: admin → dashboard, employee → form
                 const role = userData.employee?.role || 'employee';
-                window.location.href = role === 'admin' ? '/etps/dashboard/' : '/etps/form/';
+                window.location.href = role === 'admin' ? '/etps/dashboard.html' : '/etps/index.html';
             } catch (err) {
                 console.error('Login failed:', err);
                 const msg = err.message || 'Login failed. Please try again.';
